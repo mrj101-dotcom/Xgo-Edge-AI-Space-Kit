@@ -12,10 +12,10 @@ function ok(cond, name) {
 function has(text, needle, name) { ok(text.includes(needle), name + " (missing: " + needle + ")"); }
 function lacks(text, needle, name) { ok(!text.includes(needle), name + " (found forbidden: " + needle + ")"); }
 
-/* --- Exactly 8 files --- */
-const expected = ["index.html","README.md","LICENSE","CODEOWNERS","CONTRIBUTING.md","BRANCH-PROTECTION.md","CODE_OF_CONDUCT.md","test.js"];
+/* --- Exactly 9 files --- */
+const expected = ["index.html","README.md","LICENSE","CODEOWNERS","CONTRIBUTING.md","BRANCH-PROTECTION.md","CODE_OF_CONDUCT.md","test.js","icon.webp"];
 const actual = fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir, f)).isFile()).sort();
-ok(actual.length === 8, "exactly 8 files in project folder, got " + actual.length + ": " + actual.join(","));
+ok(actual.length === 9, "exactly 9 files in project folder, got " + actual.length + ": " + actual.join(","));
 expected.forEach(f => ok(actual.includes(f), "file present: " + f));
 expected.forEach(f => ok(fs.statSync(path.join(dir, f)).size > 100, "file non-trivial size: " + f));
 
@@ -202,7 +202,7 @@ has(html,'matchMedia("(prefers-reduced-motion: reduce)")',"hero reduced-motion c
 has(html,"reduced-motion: static visual remains","hero static frame under reduced motion");
 has(html,"@media(prefers-reduced-motion:reduce){.hero3d","hero reduced-motion CSS");
 has(html,"min-height:52px","rail tap targets >=48px on phone");
-ok(!/<img\b/i.test(html),"hero uses no external images");
+ok(!/<img[^>]+src="https?:/i.test(html),"hero uses no external images");
 has(html,"DISCOVERY","hero discovery stream visual");
 has(html,"NOISE","hero noise filtering visual");
 has(html,"no real spacecraft data","hero honest limit caption");
@@ -247,4 +247,8 @@ has(html,"color:#f8fbff","font: color:#f8fbff");
 has(html,"font-weight:700","font: font-weight:700");
 console.log("\nXgo Edge AI Space Kit v1000.0 tests: " + pass + " passed, " + fail + " failed, " + (pass + fail) + " total.");
 if (fail) { console.log("Failures:\n- " + failures.join("\n- ")); process.exit(1); }
+
+/* Xgo style + picture guide */
+;(()=>{const _h=require("fs").readFileSync(__dirname+"/index.html","utf8");const _ok=(c,m)=>{if(!c){console.error("FAIL style: "+m);process.exitCode=1;throw new Error(m);}};
+_ok(_h.includes("xgo-watermark"),"watermark");_ok(_h.includes("data:image/webp;base64,"),"embedded icon");_ok(_h.includes("xgo-diagram"),"diagram");_ok(_h.includes("How it works — picture guide"),"picture guide");_ok(_h.includes("Receive data")&&_h.includes("Send home"),"diagram steps");_ok(_h.includes("font-size:15.5px"),"smaller clearer font");})();
 console.log("All tests passed.");
