@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo Edge AI Space Kit v1000.0</title>
+<style>
+:root{--bg:#050a08;--panel:#0a140f;--panel2:#0e1d14;--line:#1e3a28;--text:#d7ffe2;--muted:#8fb89c;--accent:#39ff88;--cyan:#37e6ff;--amber:#ffcf5c;--red:#ff6b6b;--violet:#c39bff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+/* Left scrolling icon rail */
+.rail{position:fixed;left:0;top:0;bottom:0;width:64px;background:#030604;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;z-index:20}
+.rail .logo{font-size:22px;line-height:1;padding:6px 0 2px}
+.rail .ver{font-size:9px;color:var(--muted);writing-mode:vertical-rl;letter-spacing:1px;margin:2px 0 8px}
+.rail button{width:52px;min-height:52px;background:transparent;border:1px solid transparent;border-radius:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px}
+.rail button .ico{font-size:20px;line-height:1}
+.rail button .lbl{font-size:9px;letter-spacing:.4px;text-transform:uppercase}
+.rail button:hover{border-color:var(--line);color:var(--text)}
+.rail button.active{background:var(--panel2);border-color:var(--accent);color:var(--accent)}
+main{margin-left:64px;padding:16px 14px 48px;max-width:860px}
+header.top{border:1px solid var(--line);background:linear-gradient(160deg,#0a1a10,#050a08);border-radius:16px;padding:18px 16px;margin-bottom:14px}
+h1{font-size:26px;line-height:1.15;margin:0 0 6px}
+h1 .x{color:var(--accent)}
+.sub{color:var(--muted);margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--cyan)}
+.badge.price{color:#04140a;background:var(--accent);border-color:var(--accent);font-weight:700}
+.badge.warn{color:var(--amber);border-color:#4a3a12}
+section{display:none}
+section.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:19px;color:var(--accent)}
+.card h3{margin:14px 0 6px;font-size:15px;color:var(--cyan)}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#04140a;border-color:var(--accent);font-weight:700}
+.btn.cyan{background:#06303a;border-color:#155e6e;color:var(--cyan)}
+.btn.danger{border-color:#5a2222;color:var(--red)}
+.btn[aria-pressed="true"]{background:var(--accent);color:#04140a;border-color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+@media(min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}main{padding:22px 22px 56px}h1{font-size:32px}}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .n{font-size:24px;font-weight:700;color:var(--cyan);line-height:1.1;word-break:break-word}
+.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:4px}
+label{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 4px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+input[type=number],select,textarea{width:100%;background:#030604;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px}
+textarea{min-height:150px;resize:vertical;font-size:12.5px}
+.meter{height:14px;background:#030604;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));width:0%;transition:width .3s}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.packet,.qitem{border:1px solid var(--line);border-radius:12px;padding:11px;background:#07100a}
+.packet.discovery{border-color:var(--accent)}
+.packet.noise{opacity:.78}
+.packet .head,.qitem .head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.tag{font-size:11px;border-radius:999px;padding:2px 8px;border:1px solid var(--line)}
+.tag.disc{color:#04140a;background:var(--accent);border-color:var(--accent)}
+.tag.noiseTag{color:var(--amber)}
+.tag.img{color:var(--violet)}
+.tag.sen{color:var(--cyan)}
+.bar{height:8px;background:#030604;border-radius:999px;overflow:hidden;margin:6px 0}
+.bar>i{display:block;height:100%;background:var(--cyan)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--muted);text-align:center}
+.notice{border:1px solid #4a3a12;background:#171106;color:#ffe1a1;border-radius:12px;padding:12px;margin:12px 0}
+.ok{border-color:#175c33;background:#07170d;color:#b9ffd2}
+ul{padding-left:20px;margin:8px 0}
+li{margin:4px 0}
+code{color:var(--cyan)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:18px 6px}
+.kv{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
+.kv b{color:var(--cyan);text-align:right}
+
+/* Transparent satellite background art (inline SVG, no external images) */
+.sat-bg{position:fixed;right:-10vw;top:4vh;width:min(88vw,640px);height:auto;opacity:.17;pointer-events:none;z-index:0;user-select:none}
+main,.layout{position:relative;z-index:1}
+.card,header.top,.stat,.item,.packet,.qitem{background-color:color-mix(in srgb,var(--panel,#0a1622) 88%,transparent)}
+@media(max-width:640px){.sat-bg{right:-28vw;top:2vh;width:105vw;opacity:.11}}
+@media print{.sat-bg{display:none}}
+
+/* SUPER TECH layer */
+body{background-image:radial-gradient(circle at 18% 12%,rgba(56,189,248,.16),transparent 34%),radial-gradient(circle at 88% 8%,rgba(52,211,153,.12),transparent 30%),radial-gradient(rgba(186,230,253,.55) 1px,transparent 1.4px),radial-gradient(rgba(125,211,252,.35) 1px,transparent 1.4px),linear-gradient(rgba(56,189,248,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.055) 1px,transparent 1px);background-size:auto,auto,110px 110px,170px 170px,44px 44px,44px 44px;background-position:0 0,0 0,12px 20px,70px 90px,0 0,0 0;background-attachment:fixed}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;background:repeating-linear-gradient(0deg,rgba(125,211,252,.028) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
+.sat-bg{filter:drop-shadow(0 0 18px rgba(56,189,248,.55)) drop-shadow(0 0 42px rgba(52,211,153,.25));animation:satFloat 9s ease-in-out infinite alternate}
+@keyframes satFloat{from{transform:translateY(-6px) rotate(-1deg)}to{transform:translateY(10px) rotate(1.2deg)}}
+.hud{position:fixed;inset:10px;pointer-events:none;z-index:25}
+.hud i{position:absolute;width:34px;height:34px;border:2px solid rgba(56,189,248,.65);filter:drop-shadow(0 0 6px rgba(56,189,248,.8))}
+.hud i:nth-child(1){left:64px;top:0;border-right:0;border-bottom:0}
+.hud i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.hud i:nth-child(3){left:64px;bottom:0;border-right:0;border-top:0}
+.hud i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+h1{text-shadow:0 0 14px rgba(56,189,248,.55),0 0 34px rgba(52,211,153,.25);letter-spacing:.01em}
+.card,header.top,.stat,.item,.packet,.qitem{box-shadow:0 0 0 1px rgba(56,189,248,.08),0 0 22px rgba(56,189,248,.10),inset 0 0 24px rgba(56,189,248,.035)}
+button{transition:box-shadow .18s,transform .18s}
+button:hover,button:focus-visible{box-shadow:0 0 16px rgba(56,189,248,.45)}
+@media(max-width:640px){.hud{inset:6px}.hud i{width:22px;height:22px}.hud i:nth-child(1),.hud i:nth-child(3){left:60px}body::after{background:repeating-linear-gradient(0deg,rgba(125,211,252,.02) 0 1px,transparent 1px 5px)}}
+@media(prefers-reduced-motion:reduce){.sat-bg{animation:none}}
+@media print{.hud,body::after{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<svg class="sat-bg" viewBox="0 0 640 420" aria-hidden="true" focusable="false">
+<ellipse cx="320" cy="215" rx="300" ry="118" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 10" transform="rotate(-14 320 215)"/>
+<g fill="#bae6fd"><circle cx="70" cy="55" r="3"/><circle cx="150" cy="30" r="2"/><circle cx="540" cy="45" r="3"/><circle cx="590" cy="150" r="2"/><circle cx="95" cy="340" r="2"/><circle cx="500" cy="365" r="3"/><circle cx="410" cy="70" r="2"/><circle cx="230" cy="375" r="2"/></g>
+<g transform="rotate(-14 320 210)">
+<rect x="55" y="165" width="185" height="92" rx="8" fill="#0ea5e9" stroke="#7dd3fc" stroke-width="3"/>
+<rect x="400" y="165" width="185" height="92" rx="8" fill="#0ea5e9" stroke="#7dd3fc" stroke-width="3"/>
+<g stroke="#e0f2fe" stroke-width="2"><path d="M101 165v92M147 165v92M193 165v92M55 211h185M446 165v92M492 165v92M538 165v92M400 211h185"/></g>
+<rect x="240" y="185" width="160" height="52" rx="8" fill="#164e63" stroke="#7dd3fc" stroke-width="3"/>
+<rect x="272" y="140" width="96" height="140" rx="16" fill="#e2e8f0" stroke="#38bdf8" stroke-width="4"/>
+<rect x="292" y="162" width="56" height="42" rx="8" fill="#f59e0b"/>
+<circle cx="320" cy="238" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/><circle cx="320" cy="238" r="7" fill="#38bdf8"/>
+<path d="M320 140v-48" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/><circle cx="320" cy="84" r="10" fill="#fbbf24"/>
+<path d="M368 262q58 34 34 84q-62-8-78-52" fill="#cbd5e1" stroke="#38bdf8" stroke-width="3"/>
+</g>
+<g fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"><path d="M430 320q42 42 0 86"/><path d="M462 300q66 66 0 126"/></g>
+<ellipse cx="320" cy="215" rx="262" ry="96" fill="none" stroke="#34d399" stroke-width="2" opacity=".7" transform="rotate(10 320 215)"/><ellipse cx="320" cy="215" rx="205" ry="150" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="3 9" opacity=".6" transform="rotate(-28 320 215)"/></svg>
+
+
+<nav class="rail" aria-label="Xgo Edge AI Space Kit sections">
+  <div class="logo" aria-hidden="true">🛰️</div>
+  <div class="ver">v1000.0</div>
+  <button type="button" class="navBtn active" data-section="overview" aria-label="Overview"><span class="ico">📡</span><span class="lbl">Home</span></button>
+  <button type="button" class="navBtn" data-section="stream" aria-label="Data stream"><span class="ico">🌌</span><span class="lbl">Stream</span></button>
+  <button type="button" class="navBtn" data-section="filter" aria-label="Noise filter"><span class="ico">🔍</span><span class="lbl">Filter</span></button>
+  <button type="button" class="navBtn" data-section="bandwidth" aria-label="Bandwidth calculator"><span class="ico">📶</span><span class="lbl">Link</span></button>
+  <button type="button" class="navBtn" data-section="chip" aria-label="Radiation hardened chip"><span class="ico">🛡️</span><span class="lbl">Chip</span></button>
+  <button type="button" class="navBtn" data-section="queue" aria-label="Priority queue"><span class="ico">📥</span><span class="lbl">Queue</span></button>
+  <button type="button" class="navBtn" data-section="export" aria-label="Export JSON"><span class="ico">💾</span><span class="lbl">Export</span></button>
+  <button type="button" class="navBtn" data-section="help" aria-label="Help and honesty"><span class="ico">❓</span><span class="lbl">Help</span></button>
+</nav>
+
+<main>
+<header class="top">
+  <h1><span class="x">Xgo</span> Edge AI Space Kit</h1>
+  <p class="sub">Onboard processing &amp; data-filtering simulator — decide what is worth sending home, before you spend precious downlink bandwidth.</p>
+  <div class="badges">
+    <span class="badge">v1000.0</span>
+    <span class="badge price">US$19</span>
+    <span class="badge">Offline / local only</span>
+    <span class="badge">Phone-first</span>
+    <span class="badge warn">Simulation &amp; education only</span>
+  </div>
+</header>
+
+<!-- OVERVIEW -->
+<section id="sec-overview" class="active" aria-label="Overview">
+  <div class="card">
+    <h2>📡 Mission overview</h2>
+    <p>A spacecraft can collect far more sensor and image data than it can radio home. <b>Edge AI</b> means doing smart filtering <i>onboard</i> — on the spacecraft itself — so only discoveries, summaries and the best frames use the downlink.</p>
+    <div class="notice"><b>Honest limits:</b> This is a simulation and education kit. It runs entirely in your browser with made-up data. It is <b>not</b> connected to any real spacecraft, satellite, telescope or AI model, and it does not process real mission data.</div>
+    <div class="grid">
+      <div class="stat"><div class="n" id="ovTotal">0</div><div class="k">Packets seen</div></div>
+      <div class="stat"><div class="n" id="ovDisc">0</div><div class="k">Discoveries kept</div></div>
+      <div class="stat"><div class="n" id="ovFiltered">0</div><div class="k">Noise filtered</div></div>
+      <div class="stat"><div class="n" id="ovSaved">0%</div><div class="k">Bandwidth saved</div></div>
+    </div>
+    <h3>Try it in 30 seconds</h3>
+    <ul>
+      <li>Open <b>Stream</b> and press <b>▶ Start stream</b> — simulated sensor &amp; image packets arrive.</li>
+      <li>Open <b>Filter</b> and move the sensitivity slider — watch noise vs discovery change.</li>
+      <li>Open <b>Link</b> to calculate how much downlink time filtering saves.</li>
+      <li>Open <b>Queue</b> to send the highest-priority discoveries first, then <b>Export</b> the JSON.</li>
+    </ul>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnGoStream">▶ Go to live stream</button>
+      <button type="button" class="btn" id="btnQuickBurst">⚡ Generate 10 packets now</button>
+    </div>
+    <p class="muted small" id="ovStatus">Status: ready. No packets yet — start the stream or generate a burst.</p>
+  </div>
+  <div class="card">
+    <h2>Why filter onboard?</h2>
+    <div class="kv"><span>Problem</span><b>Too much data, tiny radio link</b></div>
+    <div class="kv"><span>Idea</span><b>Score every packet onboard</b></div>
+    <div class="kv"><span>Keep</span><b>Novel, strong, unusual signals</b></div>
+    <div class="kv"><span>Drop / summarise</span><b>Repetitive noise &amp; blank frames</b></div>
+    <div class="kv"><span>Result</span><b>Discoveries arrive sooner</b></div>
+  </div>
+</section>
+
+<!-- STREAM -->
+<section id="sec-stream" aria-label="Data stream">
+  <div class="card">
+    <h2>🌌 Simulated sensor / image stream</h2>
+    <p class="muted">Each packet is invented locally: a sensor reading or an image frame with a signal strength, novelty score, noise level and size. The onboard filter scores it instantly.</p>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnStream" aria-pressed="false">▶ Start stream</button>
+      <button type="button" class="btn" id="btnStep">⏭ Step ×1</button>
+      <button type="button" class="btn" id="btnBurst">⚡ Burst ×10</button>
+      <button type="button" class="btn danger" id="btnReset">↺ Reset</button>
+    </div>
+    <label for="speedSel">Stream speed</label>
+    <select id="speedSel">
+      <option value="1400">Slow — 1 packet / 1.4s</option>
+      <option value="800" selected>Normal — 1 packet / 0.8s</option>
+      <option value="350">Fast — 1 packet / 0.35s</option>
+    </select>
+    <div class="grid">
+      <div class="stat"><div class="n" id="statTotal">0</div><div class="k">Total packets</div></div>
+      <div class="stat"><div class="n" id="statDisc">0</div><div class="k">Discoveries</div></div>
+      <div class="stat"><div class="n" id="statNoise">0</div><div class="k">Noise</div></div>
+      <div class="stat"><div class="n" id="statMB">0 MB</div><div class="k">Kept size</div></div>
+    </div>
+    <p class="small muted">Downlink load if you sent everything vs only what the filter kept:</p>
+    <div class="meter" aria-hidden="true"><i id="keptMeter"></i></div>
+    <p class="small" id="meterLabel">Kept 0 MB of 0 MB total (0%).</p>
+    <div class="row" role="group" aria-label="Show packets">
+      <button type="button" class="btn filterBtn" data-filter="all" aria-pressed="true">All packets</button>
+      <button type="button" class="btn filterBtn" data-filter="discovery" aria-pressed="false">✨ Discoveries only</button>
+      <button type="button" class="btn filterBtn" data-filter="noise" aria-pressed="false">🌫 Noise only</button>
+    </div>
+    <div class="list" id="packetList"></div>
+    <div class="empty" id="packetEmpty">No packets yet. Press ▶ Start stream, ⏭ Step, or ⚡ Burst.</div>
+  </div>
+</section>
+
+<!-- FILTER -->
+<section id="sec-filter" aria-label="Noise filter">
+  <div class="card">
+    <h2>🔍 Filter: noise vs discovery</h2>
+    <p>Every packet gets a <b>discovery score</b> from its novelty and signal strength, minus its noise. If the score meets your threshold, it is kept and queued for downlink. Otherwise it is filtered out onboard and only a tiny summary would be sent.</p>
+    <label for="sensRange">Sensitivity threshold — <span id="sensVal">55</span> / 100</label>
+    <input type="range" id="sensRange" min="10" max="95" step="1" value="55">
+    <p class="small muted">Lower threshold = keep more (safer, more bandwidth). Higher threshold = keep only the strongest discoveries (risk missing something subtle).</p>
+    <div class="row">
+      <button type="button" class="btn presetBtn" data-threshold="35">🌱 Cautious · 35</button>
+      <button type="button" class="btn presetBtn" data-threshold="55">⚖ Balanced · 55</button>
+      <button type="button" class="btn presetBtn" data-threshold="75">🎯 Strict · 75</button>
+    </div>
+    <div class="notice ok" id="filterVerdict">At threshold 55, no packets scored yet. Generate some in the Stream tab.</div>
+    <h3>How the score works (simulated)</h3>
+    <ul>
+      <li><code>score = novelty × 0.6 + signal × 0.4 − noise × 0.35</code>, clamped to 0–100.</li>
+      <li>Image frames are bigger (2–18 MB); sensor packets are small (0.1–1.5 MB).</li>
+      <li>Changing the threshold re-scores every packet you already have — try it and watch the counts.</li>
+    </ul>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnRescore">↻ Re-score all packets</button>
+      <button type="button" class="btn" id="btnFilterBurst">⚡ Add 10 more packets</button>
+    </div>
+    <div class="grid">
+      <div class="stat"><div class="n" id="fKept">0</div><div class="k">Kept</div></div>
+      <div class="stat"><div class="n" id="fDropped">0</div><div class="k">Filtered out</div></div>
+      <div class="stat"><div class="n" id="fKeptMB">0 MB</div><div class="k">Kept size</div></div>
+      <div class="stat"><div class="n" id="fSavedPct">0%</div><div class="k">Size saved</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BANDWIDTH -->
+<section id="sec-bandwidth" aria-label="Bandwidth calculator">
+  <div class="card">
+    <h2>📶 Bandwidth saved calculator</h2>
+    <p class="muted">Estimate what onboard filtering saves on a slow deep-space style link. All maths is local and illustrative.</p>
+    <label for="bwTotal">Data collected per day (GB)</label>
+    <input type="number" id="bwTotal" min="0" step="any" value="50">
+    <label for="bwRate">Downlink rate (Mbit/s)</label>
+    <input type="number" id="bwRate" min="0" step="any" value="2">
+    <label for="bwFiltered">Filtered out onboard (%)</label>
+    <input type="number" id="bwFiltered" min="0" max="100" step="any" value="85">
+    <div class="row">
+      <button type="button" class="btn primary" id="btnCalc">🧮 Calculate savings</button>
+      <button type="button" class="btn" id="btnUseLive">📡 Use live filter %</button>
+    </div>
+    <div class="row" role="group" aria-label="Example missions">
+      <button type="button" class="btn bwPreset" data-total="5" data-rate="0.5" data-filtered="70">🛰 Small satellite</button>
+      <button type="button" class="btn bwPreset" data-total="50" data-rate="2" data-filtered="85">🔭 Space telescope</button>
+      <button type="button" class="btn bwPreset" data-total="200" data-rate="8" data-filtered="92">🚀 Planetary rover</button>
+    </div>
+    <div id="bwResult" class="notice ok">Press Calculate — or pick an example mission above.</div>
+    <div class="kv"><span>Kept for downlink</span><b id="bwKept">—</b></div>
+    <div class="kv"><span>Data saved onboard</span><b id="bwSaved">—</b></div>
+    <div class="kv"><span>Send time without filtering</span><b id="bwTimeAll">—</b></div>
+    <div class="kv"><span>Send time with filtering</span><b id="bwTimeKept">—</b></div>
+    <div class="kv"><span>Time saved</span><b id="bwTimeSaved">—</b></div>
+  </div>
+</section>
+
+<!-- CHIP -->
+<section id="sec-chip" aria-label="Radiation hardened chip explainer">
+  <div class="card">
+    <h2>🛡️ Radiation-hardened chip explainer</h2>
+    <p>Space is full of energetic particles that can flip bits, corrupt memory or damage electronics. Chips that run onboard AI in space are built differently from phone chips. Tap a topic:</p>
+    <div class="row" role="group" aria-label="Chip topics">
+      <button type="button" class="btn chipBtn" data-chip="radiation" aria-pressed="true">☢ Radiation</button>
+      <button type="button" class="btn chipBtn" data-chip="ecc" aria-pressed="false">🧬 Error correction</button>
+      <button type="button" class="btn chipBtn" data-chip="redundancy" aria-pressed="false">👥 Redundancy</button>
+      <button type="button" class="btn chipBtn" data-chip="power" aria-pressed="false">🔋 Power &amp; heat</button>
+      <button type="button" class="btn chipBtn" data-chip="tradeoff" aria-pressed="false">⚖ Trade-offs</button>
+    </div>
+    <h3 id="chipTitle">☢ Radiation: bit flips in orbit</h3>
+    <p id="chipBody"></p>
+    <ul id="chipPoints"></ul>
+    <div class="notice">Education only: this explains the ideas in plain language. It is not a chip design, datasheet or flight hardware guidance.</div>
+  </div>
+</section>
+
+<!-- QUEUE -->
+<section id="sec-queue" aria-label="Priority queue">
+  <div class="card">
+    <h2>📥 Downlink priority queue</h2>
+    <p class="muted">Discoveries queue here, highest score first — so if the radio window closes early, the best science already went home. Promote, drop, or transmit the next packet.</p>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnProcessNext">📡 Transmit next</button>
+      <button type="button" class="btn" id="btnSortQueue">↕ Re-sort by score</button>
+      <button type="button" class="btn danger" id="btnClearQueue">🗑 Clear queue</button>
+    </div>
+    <div class="grid">
+      <div class="stat"><div class="n" id="qCount">0</div><div class="k">Queued</div></div>
+      <div class="stat"><div class="n" id="qMB">0 MB</div><div class="k">Queued size</div></div>
+      <div class="stat"><div class="n" id="qSent">0</div><div class="k">Transmitted</div></div>
+      <div class="stat"><div class="n" id="qSentMB">0 MB</div><div class="k">Sent size</div></div>
+    </div>
+    <p class="small" id="qStatus">Queue is empty — discoveries from the stream will appear here.</p>
+    <div class="list" id="queueList"></div>
+    <div class="empty" id="queueEmpty">Nothing queued yet. Generate packets and keep some discoveries first.</div>
+  </div>
+</section>
+
+<!-- EXPORT -->
+<section id="sec-export" aria-label="Export JSON">
+  <div class="card">
+    <h2>💾 Export JSON</h2>
+    <p class="muted">Export your simulated session — settings, totals, packets and queue — as JSON you can save, share or load into your own tools. Generated locally; nothing is uploaded.</p>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnExport">⬇ Download JSON</button>
+      <button type="button" class="btn cyan" id="btnPreview">👁 Preview JSON</button>
+      <button type="button" class="btn" id="btnCopy">📋 Copy JSON</button>
+    </div>
+    <p class="small" id="exportStatus">No export yet this session.</p>
+    <label for="exportOut">JSON preview</label>
+    <textarea id="exportOut" readonly placeholder="Press Preview JSON and your simulated session will appear here."></textarea>
+  </div>
+</section>
+
+<!-- HELP -->
+<section id="sec-help" aria-label="Help and honesty">
+  <div class="card">
+    <h2>❓ Help &amp; honesty</h2>
+    <h3>What this kit is</h3>
+    <ul>
+      <li>A <b>simulation and education</b> tool for learning onboard processing and data filtering.</li>
+      <li>Fully <b>offline and local</b>: no accounts, no uploads, no tracking, no network calls.</li>
+      <li>Every packet, score and mission example is invented on your device.</li>
+    </ul>
+    <h3>What it is not</h3>
+    <ul>
+      <li>Not connected to any real spacecraft, satellite, telescope or ground station.</li>
+      <li>Not a real AI model — the “filter” is a simple scoring formula you can read above.</li>
+      <li>Not flight software, chip design guidance or mission planning advice.</li>
+    </ul>
+    <h3>Quick answers</h3>
+    <ul>
+      <li><b>Why did a packet get filtered?</b> Its score was below your threshold — lower the threshold in Filter to keep more.</li>
+      <li><b>Where do discoveries go?</b> Into the Queue, highest score first, ready to “transmit”.</li>
+      <li><b>Does Export send data anywhere?</b> No. It creates a file on your device only.</li>
+    </ul>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnHelpStream">🌌 Open the stream</button>
+      <button type="button" class="btn" id="btnHelpReset">↺ Reset everything</button>
+    </div>
+    <p class="muted small">Xgo Edge AI Space Kit v1000.0 · US$19 · © Joel Garland / Xgo. All rights reserved.</p>
+  </div>
+</section>
+
+<footer>Xgo Edge AI Space Kit v1000.0 · Simulation &amp; education only · Works offline · © Joel Garland / Xgo</footer>
+</main>
+
+<script>
+"use strict";
+var VERSION = "1000.0";
+var PRICE_USD = 19;
+var state = {
+  packets: [], queue: [], transmitted: [],
+  threshold: 55, filter: "all", streaming: false, timer: null,
+  seq: 0, seed: 20261228
+};
+var SOURCES = ["star-tracker","spectrometer","thermal-cam","magnetometer","wide-field-cam","radiation-monitor","lidar","plasma-sensor"];
+var LABELS = ["blank sky frame","steady star field","cosmic ray streak","unusual brightening","spectral spike","routine calibration","faint moving object","sensor drift","new absorption line","quiet background","flare candidate","repeated pattern"];
+
+function $(id){ return document.getElementById(id); }
+function rnd(){ state.seed = (state.seed * 1103515245 + 12345) % 2147483648; return state.seed / 2147483648; }
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function fmtMB(mb){ return (Math.round(mb * 10) / 10) + " MB"; }
+function scoreOf(p){ return Math.round(clamp(p.novelty * 0.6 + p.signal * 0.4 - p.noise * 0.35, 0, 100)); }
+
+function makePacket(){
+  state.seq += 1;
+  var isImage = rnd() < 0.45;
+  var p = {
+    id: "PKT-" + String(state.seq).padStart(4, "0"),
+    kind: isImage ? "image" : "sensor",
+    source: SOURCES[Math.floor(rnd() * SOURCES.length)],
+    label: LABELS[Math.floor(rnd() * LABELS.length)],
+    signal: Math.round(rnd() * 100),
+    novelty: Math.round(rnd() * 100),
+    noise: Math.round(rnd() * 100),
+    sizeMB: isImage ? Math.round((2 + rnd() * 16) * 10) / 10 : Math.round((0.1 + rnd() * 1.4) * 10) / 10
+  };
+  p.score = scoreOf(p);
+  p.kept = p.score >= state.threshold;
+  return p;
+}
+
+function totals(){
+  var t = { total: state.packets.length, kept: 0, dropped: 0, keptMB: 0, totalMB: 0 };
+  state.packets.forEach(function(p){
+    t.totalMB += p.sizeMB;
+    if (p.kept){ t.kept += 1; t.keptMB += p.sizeMB; } else { t.dropped += 1; }
+  });
+  t.savedPct = t.totalMB > 0 ? Math.round((1 - t.keptMB / t.totalMB) * 100) : 0;
+  t.keptPct = t.totalMB > 0 ? Math.round((t.keptMB / t.totalMB) * 100) : 0;
+  return t;
+}
+
+function rebuildQueue(){
+  var sentIds = {};
+  state.transmitted.forEach(function(p){ sentIds[p.id] = true; });
+  state.queue = state.packets.filter(function(p){ return p.kept && !sentIds[p.id]; })
+    .slice().sort(function(a,b){ return b.score - a.score; });
+}
+
+function addPackets(n){
+  for (var i = 0; i < n; i++){ state.packets.unshift(makePacket()); }
+  if (state.packets.length > 120){ state.packets = state.packets.slice(0, 120); }
+  rebuildQueue(); render();
+}
+
+function rescore(){
+  state.packets.forEach(function(p){ p.score = scoreOf(p); p.kept = p.score >= state.threshold; });
+  rebuildQueue(); render();
+}
+
+function render(){
+  var t = totals();
+  $("ovTotal").textContent = t.total;
+  $("ovDisc").textContent = t.kept;
+  $("ovFiltered").textContent = t.dropped;
+  $("ovSaved").textContent = t.savedPct + "%";
+  $("statTotal").textContent = t.total;
+  $("statDisc").textContent = t.kept;
+  $("statNoise").textContent = t.dropped;
+  $("statMB").textContent = fmtMB(t.keptMB);
+  $("keptMeter").style.width = t.keptPct + "%";
+  $("meterLabel").textContent = "Kept " + fmtMB(t.keptMB) + " of " + fmtMB(t.totalMB) + " total (" + t.keptPct + "%). Filtering saved " + t.savedPct + "% of downlink size.";
+  $("ovStatus").textContent = t.total === 0
+    ? "Status: ready. No packets yet — start the stream or generate a burst."
+    : "Status: " + t.total + " packets scored at threshold " + state.threshold + " — " + t.kept + " discoveries kept, " + t.dropped + " noise packets filtered, " + t.savedPct + "% bandwidth saved.";
+  $("sensVal").textContent = state.threshold;
+  $("fKept").textContent = t.kept;
+  $("fDropped").textContent = t.dropped;
+  $("fKeptMB").textContent = fmtMB(t.keptMB);
+  $("fSavedPct").textContent = t.savedPct + "%";
+  $("filterVerdict").textContent = t.total === 0
+    ? "At threshold " + state.threshold + ", no packets scored yet. Generate some in the Stream tab."
+    : "At threshold " + state.threshold + ": keeping " + t.kept + " of " + t.total + " packets (" + fmtMB(t.keptMB) + "), filtering " + t.dropped + " as noise — saving " + t.savedPct + "% of downlink size.";
+  renderPackets(); renderQueue();
+}
+
+function renderPackets(){
+  var list = $("packetList");
+  var shown = state.packets.filter(function(p){
+    return state.filter === "all" || (state.filter === "discovery" && p.kept) || (state.filter === "noise" && !p.kept);
+  }).slice(0, 30);
+  $("packetEmpty").style.display = shown.length ? "none" : "block";
+  if (!shown.length && state.packets.length){
+    $("packetEmpty").textContent = "No packets match this view yet. Try All packets, or generate more.";
+  } else if (!state.packets.length){
+    $("packetEmpty").textContent = "No packets yet. Press ▶ Start stream, ⏭ Step, or ⚡ Burst.";
+  }
+  list.innerHTML = shown.map(function(p){
+    return '<div class="packet ' + (p.kept ? "discovery" : "noise") + '">'
+      + '<div class="head"><span>' + p.id + " · " + p.label + '</span>'
+      + '<span class="tag ' + (p.kept ? "disc" : "noiseTag") + '">' + (p.kept ? "✨ discovery" : "🌫 noise") + "</span></div>"
+      + '<div class="small muted"><span class="tag ' + (p.kind === "image" ? "img" : "sen") + '">' + p.kind + "</span> "
+      + p.source + " · " + fmtMB(p.sizeMB) + " · score <b>" + p.score + "</b>/100</div>"
+      + '<div class="bar"><i style="width:' + p.score + '%"></i></div>'
+      + '<div class="small muted">signal ' + p.signal + " · novelty " + p.novelty + " · noise " + p.noise + "</div>"
+      + '<div class="row"><button type="button" class="btn pktToggle" data-id="' + p.id + '">'
+      + (p.kept ? "🌫 Mark as noise" : "✨ Keep as discovery") + "</button></div></div>";
+  }).join("");
+  Array.prototype.forEach.call(list.querySelectorAll(".pktToggle"), function(btn){
+    btn.addEventListener("click", function(){
+      var p = state.packets.filter(function(x){ return x.id === btn.getAttribute("data-id"); })[0];
+      if (p){ p.kept = !p.kept; rebuildQueue(); render(); }
+    });
+  });
+}
+
+function renderQueue(){
+  var qMB = state.queue.reduce(function(s,p){ return s + p.sizeMB; }, 0);
+  var sMB = state.transmitted.reduce(function(s,p){ return s + p.sizeMB; }, 0);
+  $("qCount").textContent = state.queue.length;
+  $("qMB").textContent = fmtMB(qMB);
+  $("qSent").textContent = state.transmitted.length;
+  $("qSentMB").textContent = fmtMB(sMB);
+  $("queueEmpty").style.display = state.queue.length ? "none" : "block";
+  $("queueList").innerHTML = state.queue.map(function(p, i){
+    return '<div class="qitem"><div class="head"><span>#' + (i + 1) + " " + p.id + " · " + p.label + '</span>'
+      + '<span class="tag disc">score ' + p.score + "</span></div>"
+      + '<div class="small muted">' + p.kind + " · " + p.source + " · " + fmtMB(p.sizeMB) + "</div>"
+      + '<div class="row"><button type="button" class="btn qPromote" data-id="' + p.id + '">⬆ Promote to front</button>'
+      + '<button type="button" class="btn danger qDrop" data-id="' + p.id + '">🗑 Drop</button></div></div>';
+  }).join("");
+  Array.prototype.forEach.call($("queueList").querySelectorAll(".qPromote"), function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-id");
+      var idx = state.queue.findIndex(function(p){ return p.id === id; });
+      if (idx > 0){ var item = state.queue.splice(idx, 1)[0]; state.queue.unshift(item); }
+      $("qStatus").textContent = id + " promoted to the front of the downlink queue.";
+      renderQueue();
+    });
+  });
+  Array.prototype.forEach.call($("queueList").querySelectorAll(".qDrop"), function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-id");
+      var p = state.packets.filter(function(x){ return x.id === id; })[0];
+      if (p){ p.kept = false; }
+      rebuildQueue(); render();
+      $("qStatus").textContent = id + " dropped from the queue and marked as noise.";
+    });
+  });
+}
+
+function switchSection(name){
+  Array.prototype.forEach.call(document.querySelectorAll("section"), function(s){
+    s.classList.toggle("active", s.id === "sec-" + name);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".navBtn"), function(b){
+    b.classList.toggle("active", b.getAttribute("data-section") === name);
+  });
+  window.scrollTo(0, 0);
+}
+
+function setStreaming(on){
+  state.streaming = on;
+  var btn = $("btnStream");
+  btn.textContent = on ? "⏸ Pause stream" : "▶ Start stream";
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  if (state.timer){ clearInterval(state.timer); state.timer = null; }
+  if (on){
+    state.timer = setInterval(function(){ addPackets(1); }, parseInt($("speedSel").value, 10));
+    addPackets(1);
+  }
+}
+
+function resetAll(){
+  setStreaming(false);
+  state.packets = []; state.queue = []; state.transmitted = []; state.seq = 0; state.seed = 20261228;
+  $("qStatus").textContent = "Queue is empty — discoveries from the stream will appear here.";
+  $("exportStatus").textContent = "No export yet this session.";
+  $("exportOut").value = "";
+  render();
+}
+
+function fmtHours(h){
+  if (!isFinite(h)) return "—";
+  if (h < 1) return Math.round(h * 60) + " min";
+  if (h < 48) return (Math.round(h * 10) / 10) + " hours";
+  return (Math.round((h / 24) * 10) / 10) + " days";
+}
+
+function calcBandwidth(){
+  var totalGB = parseFloat($("bwTotal").value);
+  var rate = parseFloat($("bwRate").value);
+  var filtered = clamp(parseFloat($("bwFiltered").value) || 0, 0, 100);
+  if (!(totalGB > 0) || !(rate > 0)){
+    $("bwResult").textContent = "Enter a data amount and downlink rate above zero, then calculate again.";
+    return;
+  }
+  var keptGB = totalGB * (1 - filtered / 100);
+  var savedGB = totalGB - keptGB;
+  var hoursAll = (totalGB * 8000) / rate / 3600;
+  var hoursKept = (keptGB * 8000) / rate / 3600;
+  $("bwKept").textContent = (Math.round(keptGB * 100) / 100) + " GB/day";
+  $("bwSaved").textContent = (Math.round(savedGB * 100) / 100) + " GB/day (" + filtered + "%)";
+  $("bwTimeAll").textContent = fmtHours(hoursAll);
+  $("bwTimeKept").textContent = fmtHours(hoursKept);
+  $("bwTimeSaved").textContent = fmtHours(hoursAll - hoursKept);
+  $("bwResult").textContent = "Filtering " + filtered + "% onboard means sending "
+    + (Math.round(keptGB * 100) / 100) + " GB instead of " + totalGB + " GB — saving "
+    + fmtHours(hoursAll - hoursKept) + " of downlink time every day at " + rate + " Mbit/s.";
+}
+
+var CHIP = {
+  radiation: { title: "☢ Radiation: bit flips in orbit",
+    body: "High-energy particles in space can strike a chip and flip a stored bit from 0 to 1 — a single-event upset. One flipped bit in an image is a speck; one flipped bit in flight code or a filter weight can matter a lot more. Radiation-hardened chips are designed and tested so these strikes rarely cause lasting errors.",
+    points: ["Particles can flip bits, trigger latch-ups, or slowly damage transistors over years.", "Shielding helps, but mass is expensive to launch — the chip itself must cope.", "Designs use larger, tougher transistors and layouts that shrug off charge strikes."] },
+  ecc: { title: "🧬 Error correction: catching flipped bits",
+    body: "Error-correcting code (ECC) memory stores extra check bits alongside every word of data. When the data is read back, the check bits reveal whether a bit flipped — and usually fix it on the spot, before the AI filter ever sees corrupted input.",
+    points: ["ECC can typically correct 1 flipped bit and detect 2 in each word.", "Memory is also 'scrubbed': read, corrected and rewritten on a schedule.", "Checksums protect stored models, images and queued packets the same way."] },
+  redundancy: { title: "👥 Redundancy: vote on the answer",
+    body: "Critical logic is often run two or three times in parallel — triple modular redundancy. If one copy is hit by a particle and disagrees, the other two outvote it and the mission continues without a glitch.",
+    points: ["Three copies vote; a single faulty copy cannot change the result.", "Watchdog timers restart a processor that stops responding correctly.", "Spacecraft also carry backup computers that can take over entirely."] },
+  power: { title: "🔋 Power & heat: tiny budgets",
+    body: "A spacecraft runs on solar panels and batteries, and in vacuum there is no air to carry heat away. Onboard AI must be frugal: small models, efficient maths, and sleeping between interesting events instead of running flat-out.",
+    points: ["Every watt spent computing is a watt not spent on instruments or radio.", "Heat must be radiated away slowly, so chips are kept low-power by design.", "Event-driven filtering — wake up, score, sleep — saves both power and bandwidth."] },
+  tradeoff: { title: "⚖ Trade-offs: tough, not fast",
+    body: "Radiation-hardened chips lag years behind phone chips in raw speed, because toughness, testing and reliability come first. That is exactly why onboard AI models for space are small and focused: a clever little filter beats a giant model that cannot survive the trip.",
+    points: ["Hardened parts cost far more and run slower than consumer chips.", "Small, specialised models fit the power, heat and reliability budget.", "The win is not raw power — it is sending home only what matters."] }
+};
+
+function showChip(key){
+  var c = CHIP[key] || CHIP.radiation;
+  $("chipTitle").textContent = c.title;
+  $("chipBody").textContent = c.body;
+  $("chipPoints").innerHTML = c.points.map(function(p){ return "<li>" + p + "</li>"; }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".chipBtn"), function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-chip") === key ? "true" : "false");
+  });
+}
+
+function buildExport(){
+  var t = totals();
+  return {
+    app: "Xgo Edge AI Space Kit", version: VERSION, priceUSD: PRICE_USD,
+    note: "Simulated session export. Education only — no real spacecraft or AI model data.",
+    exportedAt: new Date().toISOString(),
+    settings: { threshold: state.threshold, viewFilter: state.filter },
+    totals: { packets: t.total, discoveriesKept: t.kept, noiseFiltered: t.dropped,
+      keptMB: Math.round(t.keptMB * 10) / 10, totalMB: Math.round(t.totalMB * 10) / 10,
+      bandwidthSavedPct: t.savedPct },
+    queue: state.queue.map(function(p){ return p.id; }),
+    transmitted: state.transmitted.map(function(p){ return p.id; }),
+    packets: state.packets
+  };
+}
+
+function previewExport(){
+  var json = JSON.stringify(buildExport(), null, 2);
+  $("exportOut").value = json;
+  $("exportStatus").textContent = "Preview ready: " + state.packets.length + " packets, "
+    + state.queue.length + " queued, " + state.transmitted.length + " transmitted.";
+  return json;
+}
+
+/* Wiring — every button works */
+Array.prototype.forEach.call(document.querySelectorAll(".navBtn"), function(b){
+  b.addEventListener("click", function(){ switchSection(b.getAttribute("data-section")); });
+});
+$("btnGoStream").addEventListener("click", function(){ switchSection("stream"); });
+$("btnHelpStream").addEventListener("click", function(){ switchSection("stream"); });
+$("btnQuickBurst").addEventListener("click", function(){ addPackets(10); switchSection("stream"); });
+$("btnStream").addEventListener("click", function(){ setStreaming(!state.streaming); });
+$("btnStep").addEventListener("click", function(){ addPackets(1); });
+$("btnBurst").addEventListener("click", function(){ addPackets(10); });
+$("btnFilterBurst").addEventListener("click", function(){ addPackets(10); });
+$("btnReset").addEventListener("click", resetAll);
+$("btnHelpReset").addEventListener("click", function(){ resetAll(); switchSection("overview"); });
+$("speedSel").addEventListener("change", function(){ if (state.streaming){ setStreaming(true); } });
+Array.prototype.forEach.call(document.querySelectorAll(".filterBtn"), function(b){
+  b.addEventListener("click", function(){
+    state.filter = b.getAttribute("data-filter");
+    Array.prototype.forEach.call(document.querySelectorAll(".filterBtn"), function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+    renderPackets();
+  });
+});
+$("sensRange").addEventListener("input", function(){
+  state.threshold = parseInt($("sensRange").value, 10);
+  rescore();
+});
+Array.prototype.forEach.call(document.querySelectorAll(".presetBtn"), function(b){
+  b.addEventListener("click", function(){
+    state.threshold = parseInt(b.getAttribute("data-threshold"), 10);
+    $("sensRange").value = state.threshold;
+    rescore();
+  });
+});
+$("btnRescore").addEventListener("click", rescore);
+$("btnCalc").addEventListener("click", calcBandwidth);
+$("btnUseLive").addEventListener("click", function(){
+  var t = totals();
+  $("bwFiltered").value = t.savedPct;
+  calcBandwidth();
+});
+Array.prototype.forEach.call(document.querySelectorAll(".bwPreset"), function(b){
+  b.addEventListener("click", function(){
+    $("bwTotal").value = b.getAttribute("data-total");
+    $("bwRate").value = b.getAttribute("data-rate");
+    $("bwFiltered").value = b.getAttribute("data-filtered");
+    calcBandwidth();
+  });
+});
+Array.prototype.forEach.call(document.querySelectorAll(".chipBtn"), function(b){
+  b.addEventListener("click", function(){ showChip(b.getAttribute("data-chip")); });
+});
+$("btnProcessNext").addEventListener("click", function(){
+  if (!state.queue.length){
+    $("qStatus").textContent = "Nothing to transmit — the queue is empty. Generate discoveries first.";
+    return;
+  }
+  var next = state.queue.shift();
+  state.transmitted.push(next);
+  render();
+  $("qStatus").textContent = "📡 Transmitted " + next.id + " (" + next.label + ", score " + next.score + ", " + fmtMB(next.sizeMB) + "). " + state.queue.length + " still queued.";
+});
+$("btnSortQueue").addEventListener("click", function(){
+  state.queue.sort(function(a,b){ return b.score - a.score; });
+  $("qStatus").textContent = "Queue re-sorted: highest discovery score first.";
+  renderQueue();
+});
+$("btnClearQueue").addEventListener("click", function(){
+  state.queue.forEach(function(p){ p.kept = false; });
+  rebuildQueue(); render();
+  $("qStatus").textContent = "Queue cleared — those packets were marked as noise. Transmitted packets stay transmitted.";
+});
+$("btnPreview").addEventListener("click", previewExport);
+$("btnCopy").addEventListener("click", function(){
+  var json = previewExport();
+  function done(){ $("exportStatus").textContent = "📋 JSON copied — " + json.length + " characters, ready to paste anywhere."; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(json).then(done, function(){
+      $("exportOut").select();
+      $("exportStatus").textContent = "Copy was blocked by the browser — the JSON is selected above, press Ctrl/Cmd+C.";
+    });
+  } else {
+    $("exportOut").select();
+    $("exportStatus").textContent = "JSON selected above — press Ctrl/Cmd+C to copy it.";
+  }
+});
+$("btnExport").addEventListener("click", function(){
+  var json = previewExport();
+  var blob = new Blob([json], { type: "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "xgo-edge-ai-space-kit-session.json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+  $("exportStatus").textContent = "⬇ Downloaded xgo-edge-ai-space-kit-session.json (" + json.length + " characters). Nothing was uploaded.";
+});
+
+showChip("radiation");
+render();
+calcBandwidth();
+</script>
+</body>
+</html>

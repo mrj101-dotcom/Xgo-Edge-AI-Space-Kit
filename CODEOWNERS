@@ -1,0 +1,10 @@
+# Xgo Edge AI Space Kit — code owners
+# Every change needs review and approval from the owner (moelzy) before merge.
+* @moelzy
+index.html @moelzy
+test.js @moelzy
+README.md @moelzy
+LICENSE @moelzy
+CONTRIBUTING.md @moelzy
+BRANCH-PROTECTION.md @moelzy
+CODE_OF_CONDUCT.md @moelzy
