@@ -177,6 +177,17 @@ has(html, 'for="sensRange"', "slider has label");
 has(html, 'for="exportOut"', "export textarea has label");
 has(html, ":focus-visible", "visible keyboard focus style");
 
+/* --- 3D pop-out icon rail buttons --- */
+has(html, '3D pop-out icon rail buttons', "3D rail marker");
+has(html, 'perspective:520px', "3D rail perspective");
+has(html, 'transform-style:preserve-3d', "3D rail preserve-3d");
+has(html, '@keyframes railPopIn', "3D rail pop-in animation");
+has(html, '@media(hover:hover) and (pointer:fine)', "3D rail hover only on fine pointers");
+has(html, '.rail button:active', "3D rail press animation");
+has(html, '.rail button.on,.rail button.active', "3D rail selected pop");
+has(html, 'touch-action:manipulation', "3D rail phone tap");
+has(html, '@media(prefers-reduced-motion:reduce){.rail button', "3D rail reduced motion");
+
 console.log("\nXgo Edge AI Space Kit v1000.0 tests: " + pass + " passed, " + fail + " failed, " + (pass + fail) + " total.");
 if (fail) { console.log("Failures:\n- " + failures.join("\n- ")); process.exit(1); }
 console.log("All tests passed.");
