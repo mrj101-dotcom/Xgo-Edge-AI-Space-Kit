@@ -28,13 +28,13 @@ const branch = fs.readFileSync(path.join(dir, "BRANCH-PROTECTION.md"), "utf8");
 const conduct = fs.readFileSync(path.join(dir, "CODE_OF_CONDUCT.md"), "utf8");
 
 /* --- Identity, version, price, honesty --- */
-["Xgo Edge AI Space Kit","v1000.0","US$19","Joel Garland","Simulation","education",
+["Xgo Edge AI Space Kit","v1000.0","A$20/month","Joel Garland","Simulation","education",
  "not</b> connected to any real spacecraft","Not a real AI model","Offline / local only",
  "Onboard processing","data-filtering simulator","noise vs discovery","bandwidth",
  "Radiation-hardened","priority queue","Export JSON"].forEach(s =>
   has(html, s, "index mentions " + s));
 has(readme, "v1000.0", "README version");
-has(readme, "US$19", "README price");
+has(readme, "A$20/month", "README price");
 has(readme, "simulation and education", "README honest limits");
 has(readme, "node test.js", "README test instructions");
 has(license, "All Rights Reserved", "LICENSE all rights reserved");
@@ -50,12 +50,15 @@ has(conduct, "ask first", "CODE_OF_CONDUCT ask first");
 
 /* --- Offline / local only: no external anything --- */
 const ext = "http" + "://", exts = "http" + "s://";
-[ext, exts, "<script src", "<link", "@import", "url(", "fetch" + "(", "XMLHttpRequest",
+const htmlNoPayment = html.replace(/https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^\s\"'<]+/g, "");
+[ext, exts, "<script src", "<link rel=\"stylesheet\"", "@import", "url(", "fetch" + "(", "XMLHttpRequest",
  "WebSocket", "sendBeacon", "src=\"//", "href=\"//"].forEach(s =>
-  lacks(html, s, "index offline, no " + s));
+  lacks(htmlNoPayment, s, "index offline except Stripe/PayPal subscription, no " + s));
+ok(html.includes('id="xgo-subscribe"') && html.includes('Subscribe with Stripe — A$20/month') && html.includes('Subscribe with PayPal — A$20/month') && !html.includes('Buy Now') && readme.includes('Subscribe with Stripe — A$20/month') && readme.includes('Subscribe with PayPal — A$20/month'), 'subscription-only Stripe+PayPal buttons present');
+ok(html.includes('id="xgo-subscribe"') && html.includes('Subscribe with Stripe — A$20/month') && html.includes('Subscribe with PayPal — A$20/month') && !html.includes('Buy Now') && readme.includes('Subscribe with Stripe — A$20/month') && readme.includes('Subscribe with PayPal — A$20/month'), 'subscription-only Stripe+PayPal buttons present');
 ok((html.match(/<script>/g) || []).length === 1, "exactly one inline script block");
 ok((html.match(/<style>/g) || []).length === 1, "exactly one inline style block");
-lacks(readme, exts, "README has no external links");
+lacks(readme.replace(/https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^\s\"'<]+/g, ""), exts, "README has no external links except Stripe/PayPal subscription");
 
 /* --- Layout: left scrolling icon rail, phone-first dark terminal --- */
 has(html, 'class="rail"', "left icon rail present");

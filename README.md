@@ -1,6 +1,6 @@
 # Xgo Edge AI Space Kit
 
-**Version:** v1000.0 · **Price:** US$19 · **Offline / local only**
+**Version:** v1000.0 · **Price:** A$20/month · **Offline / local only**
 
 An onboard processing and data-filtering simulator. A spacecraft collects far
 more sensor and image data than it can radio home — this kit shows how edge AI
@@ -45,3 +45,12 @@ Contributions are ask-first, pull-request only, and moelzy merges. See `CONTRIBU
 ## Style + picture guide
 - Big transparent 3D realistic icon (`icon.webp`, AI-generated illustration) behind the title writing, spacey 3D icon buttons, smaller clearer font.
 - Labelled SVG picture diagram in Guide/Help: Receive data → Filter onboard → Save bandwidth → Send home.
+
+## 👑 Subscribe — A$20/month (Stripe or PayPal, subscription only)
+
+- **Subscribe with Stripe — A$20/month:** live now — [subscribe safely on Stripe](https://buy.stripe.com/7sY14nbvdgUp8IebJM33W00) (pay only on Stripe checkout).
+- **Subscribe with PayPal — A$20/month:** checkout being set up by the owner (not live yet, no payment taken here).
+- Subscription only — no one-off purchase. Software package + app included; cancel any time with Stripe (or PayPal once live).
+- Pay only on Stripe or PayPal checkout — never by bank transfer, gift card or code. No card details are entered in this app.
+- PayPal subscription checkout is still being set up by the owner; the Stripe link above is the live checkout. Owner bank/tax setup stays inside Stripe/PayPal only — never in chat or this repo.
+
